@@ -605,9 +605,9 @@ var BOOKED_DATES = [
     data._template='table'; data._captcha='false';
     BTN.disabled=true; BTN.textContent='SENDING…';
     fetch('https://formsubmit.co/ajax/info@jmillerevents.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
-      .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)==='false')throw new Error(j.message||'failed');});})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||String(j.success)==='false'){var er=new Error(j.message||('HTTP '+r.status));er.fs=j.message||'';throw er;}});})
       .then(function(){F.reset();F.hidden=true;D.textContent=cur.nice.toUpperCase();SENT.hidden=false;document.getElementById('calm-done').focus();})
-      .catch(function(){ERR.innerHTML='Sorry, that didn\'t send. Please call/text <a href="tel:4056099980" style="color:#B00000">405-609-9980</a> or email <a style="color:#B00000" href="mailto:info@jmillerevents.com?subject='+encodeURIComponent('Date request: '+cur.nice)+'">info@jmillerevents.com</a>.';ERR.hidden=false;})
+      .catch(function(er){try{console.error('Form send failed:',er&&er.message);}catch(x){} if(er&&/activat/i.test(er.fs||'')){ERR.innerHTML='This form is waiting for a one-time activation. Jeremy: check info@jmillerevents.com for the FormSubmit email and click Activate Form.';ERR.hidden=false;return;} ERR.innerHTML='Sorry, that didn\'t send. Please call/text <a href="tel:4056099980" style="color:#B00000">405-609-9980</a> or email <a style="color:#B00000" href="mailto:info@jmillerevents.com?subject='+encodeURIComponent('Date request: '+cur.nice)+'">info@jmillerevents.com</a>.';ERR.hidden=false;})
       .then(function(){BTN.disabled=false;BTN.textContent='SEND TO JEREMY';});
   });
 })();
