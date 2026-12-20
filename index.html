@@ -602,15 +602,15 @@ var BOOKED_DATES = [
     data.start_time=t12(data.start_time); data.end_time=t12(data.end_time); delete data._honey; delete data.pick_date;
     data.event_date=cur.nice;
     data._subject='Date request: '+cur.nice+' — '+(data.event_type||'Event');
-    data._template='table'; data._captcha='false';
+    
     BTN.disabled=true; BTN.textContent='SENDING…';
     (function(){var ctl=window.AbortController?new AbortController():null; var tm=setTimeout(function(){ctl&&ctl.abort();},15000);
-      return fetch('https://formsubmit.co/ajax/info@jmillerevents.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data),signal:ctl?ctl.signal:undefined}).finally(function(){clearTimeout(tm);});})()
-      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||String(j.success)==='false'){var er=new Error(j.message||('HTTP '+r.status));er.fs=j.message||'';throw er;}});})
+      return fetch('https://formspree.io/f/mzegjrgk',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data),signal:ctl?ctl.signal:undefined}).finally(function(){clearTimeout(tm);});})()
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||(j.errors&&j.errors.length)){var er=new Error((j.errors&&j.errors[0]&&j.errors[0].message)||('HTTP '+r.status));er.fs='';throw er;}});})
       .then(function(){F.reset();F.hidden=true;D.textContent=cur.nice.toUpperCase();SENT.hidden=false;document.getElementById('calm-done').focus();})
       .catch(function(er){try{console.error('Form send failed:',er&&er.message);}catch(x){} if(er&&/activat/i.test(er.fs||'')){ERR.innerHTML='This form is waiting for a one-time activation. Jeremy: check info@jmillerevents.com for the FormSubmit email and click Activate Form.';ERR.hidden=false;return;} var lines=['Event date: '+data.event_date,'Name: '+data.name,'Phone: '+data.phone,'Email: '+data.email,'Event type: '+data.event_type,'Venue: '+data.venue,'City: '+(data.city||''),'Time: '+data.start_time+' to '+data.end_time,'Guests: '+(data.guests||''),'Notes: '+(data.notes||'')];
       var mt='mailto:info@jmillerevents.com?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(lines.join('\n'));
-      ERR.innerHTML='Our form service isn\'t responding right now. <a href="'+mt+'" style="color:#B00000;font-weight:800">Tap here to send these details by email instead</a>, or call/text <a href="tel:4056099980" style="color:#B00000">405-609-9980</a>.';ERR.hidden=false;return;
+      ERR.innerHTML='Sorry, that didn\'t go through. <a href="'+mt+'" style="color:#B00000;font-weight:800">Tap here to send these details by email instead</a>, or call/text <a href="tel:4056099980" style="color:#B00000">405-609-9980</a>.';ERR.hidden=false;return;
       ERR.innerHTML='Sorry, that didn\'t send. Please call/text <a href="tel:4056099980" style="color:#B00000">405-609-9980</a> or email <a style="color:#B00000" href="mailto:info@jmillerevents.com?subject='+encodeURIComponent('Date request: '+cur.nice)+'">info@jmillerevents.com</a>.';ERR.hidden=false;})
       .then(function(){BTN.disabled=false;BTN.textContent='SEND TO JEREMY';});
   });
