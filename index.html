@@ -109,7 +109,7 @@ section::before,footer::before{content:"";position:absolute;inset:0;z-index:-1;p
 <a href="#party" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">THE PARTY</a>
 <a href="#songs" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">SONG LISTS</a>
 <a href="#contact" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">CONTACT</a>
-<a href="tel:4056099980" style="text-decoration: none; background: #E10600; color: #FFFFFF; font-weight: 800; padding: 12px 22px">BOOK NOW</a>
+<a href="#availability" id="booknow-btn" style="text-decoration: none; background: #E10600; color: #FFFFFF; font-weight: 800; padding: 12px 22px">BOOK NOW</a>
 </div>
 </nav>
 </header>
@@ -559,6 +559,7 @@ var BOOKED_DATES = [
 <div class="caldate"><span id="calm-date"></span></div>
 
 <form class="calfields" id="calm-form" novalidate>
+<div id="calm-datewrap" hidden><label>Event date *<input name="pick_date" type="date" required></label></div>
 <div class="calhp" aria-hidden="true"><label>Leave blank<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
 <div class="calrow"><label>Your name *<input name="name" required autocomplete="name"></label><label>Phone *<input name="phone" type="tel" required autocomplete="tel"></label></div>
 <label>Email *<input name="email" type="email" required autocomplete="email"></label>
@@ -578,27 +579,34 @@ var BOOKED_DATES = [
 (function(){
   var M=document.getElementById('calmodal'), F=document.getElementById('calm-form'), SENT=document.getElementById('calm-sent'),
       ERR=document.getElementById('calm-err'), BTN=document.getElementById('calm-send'), D=document.getElementById('calm-date'), cur=null, last=null;
-  function open(nice,key,from){cur={nice:nice,key:key};last=from;D.textContent=nice.toUpperCase();F.hidden=false;SENT.hidden=true;ERR.hidden=true;M.hidden=false;document.body.style.overflow='hidden';setTimeout(function(){F.querySelector('input[name=name]').focus();},50);}
+  var DW=document.getElementById('calm-datewrap'), DI=DW.querySelector('input');
+  var MN=['January','February','March','April','May','June','July','August','September','October','November','December'], WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var t0=new Date(); DI.min=t0.getFullYear()+'-'+('0'+(t0.getMonth()+1)).slice(-2)+'-'+('0'+t0.getDate()).slice(-2);
+  function open(nice,key,from){cur=nice?{nice:nice,key:key}:null;last=from;D.textContent=nice?nice.toUpperCase():'PICK YOUR DATE BELOW';DW.hidden=!!nice;DI.disabled=!!nice;F.hidden=false;SENT.hidden=true;ERR.hidden=true;M.hidden=false;document.body.style.overflow='hidden';setTimeout(function(){F.querySelector('input[name=name]').focus();},50);}
   function close(){M.hidden=true;document.body.style.overflow='';if(last)last.focus();}
   document.getElementById('cal-days').addEventListener('click',function(e){var a=e.target.closest('a.calday.open');if(!a)return;e.preventDefault();open(a.getAttribute('data-nice'),a.getAttribute('data-key'),a);});
+  document.getElementById('booknow-btn').addEventListener('click',function(e){e.preventDefault();open(null,null,this);});
   document.getElementById('calm-x').onclick=close; document.getElementById('calm-done').onclick=close;
   M.addEventListener('click',function(e){if(e.target===M)close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!M.hidden)close();});
   F.addEventListener('submit',function(e){
     e.preventDefault(); ERR.hidden=true;
     if(!F.checkValidity()){F.reportValidity();return;}
+    if(!cur){var v=DI.value.split('-'),dt=new Date(+v[0],+v[1]-1,+v[2]);
+      if(typeof BOOKED_DATES!=='undefined'&&BOOKED_DATES.indexOf(DI.value)>=0){ERR.textContent='Sorry, that date is already booked. Please pick another date or call 405-609-9980.';ERR.hidden=false;return;}
+      cur={nice:WD[dt.getDay()]+', '+MN[dt.getMonth()]+' '+dt.getDate()+', '+dt.getFullYear(),key:DI.value};}
     var fd=new FormData(F), data={};
     fd.forEach(function(v,k){data[k]=v;});
     if(data._honey)return;
     function t12(v){if(!v)return v;var p=v.split(':'),h=+p[0];return ((h%12)||12)+':'+p[1]+(h<12?' AM':' PM');}
-    data.start_time=t12(data.start_time); data.end_time=t12(data.end_time); delete data._honey;
+    data.start_time=t12(data.start_time); data.end_time=t12(data.end_time); delete data._honey; delete data.pick_date;
     data.event_date=cur.nice;
     data._subject='Date request: '+cur.nice+' — '+(data.event_type||'Event');
     data._template='table'; data._captcha='false';
     BTN.disabled=true; BTN.textContent='SENDING…';
     fetch('https://formsubmit.co/ajax/info@jmillerevents.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
       .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)==='false')throw new Error(j.message||'failed');});})
-      .then(function(){F.reset();F.hidden=true;SENT.hidden=false;document.getElementById('calm-done').focus();})
+      .then(function(){F.reset();F.hidden=true;D.textContent=cur.nice.toUpperCase();SENT.hidden=false;document.getElementById('calm-done').focus();})
       .catch(function(){ERR.innerHTML='Sorry, that didn\'t send. Please call/text <a href="tel:4056099980" style="color:#B00000">405-609-9980</a> or email <a style="color:#B00000" href="mailto:info@jmillerevents.com?subject='+encodeURIComponent('Date request: '+cur.nice)+'">info@jmillerevents.com</a>.';ERR.hidden=false;})
       .then(function(){BTN.disabled=false;BTN.textContent='SEND TO JEREMY';});
   });
