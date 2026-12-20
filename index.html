@@ -657,7 +657,17 @@ var BOOKED_DATES = [
   A.addEventListener('play',function(){setUI(true);});
   A.addEventListener('pause',function(){setUI(false);});
   A.addEventListener('ended',function(){i=(i+1)%TRACKS.length;load();play();});
-  show(); if(store('jm_music')==='off'){P.classList.remove('nudge');P.classList.add('mini');}
+  show(); var off=store('jm_music')==='off'; if(off){P.classList.remove('nudge');P.classList.add('mini');}
+  /* Auto-start: browsers only allow sound after the visitor interacts, so try right away,
+     and if blocked, start on their first click/tap/keypress anywhere on the page. */
+  if(!off){
+    var evs=['click','touchend','keydown'];
+    function unhook(){evs.forEach(function(ev){document.removeEventListener(ev,kick,true);});}
+    function kick(e){unhook(); if(e&&e.target&&P.contains(e.target))return; if(A.paused)play();}
+    load(); var tryNow=A.play();
+    if(tryNow&&tryNow.then){tryNow.then(function(){P.classList.remove('nudge');started=true;}).catch(function(){setUI(false);evs.forEach(function(ev){document.addEventListener(ev,kick,true);});});}
+    A.addEventListener('play',unhook);
+  }
   B.addEventListener('click',function(){P.classList.remove('mini');});
 })();
 </script>
