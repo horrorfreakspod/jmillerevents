@@ -93,6 +93,24 @@ section::before,footer::before{content:"";position:absolute;inset:0;z-index:-1;p
 .calhp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media (max-width:480px){.calrow{grid-template-columns:1fr}}
 </style>
+<style>
+#jm-player{position:fixed;left:16px;bottom:16px;z-index:900;display:flex;align-items:center;gap:10px;background:#121212;color:#FFFFFF;border:2px solid #E10600;padding:8px 12px 8px 8px;box-shadow:0 10px 28px rgba(0,0,0,.55);max-width:calc(100vw - 32px);font-family:'Barlow Condensed',sans-serif}
+#jm-player .jm-disc{width:44px;height:44px;flex:none;border-radius:50%;background:url(assets/record-cursor.svg) center/cover no-repeat,#000}
+#jm-player.playing .jm-disc{animation:jmspin 2.4s linear infinite}
+@keyframes jmspin{to{transform:rotate(360deg)}}
+#jm-player button{cursor:pointer;border:none;background:#E10600;color:#FFFFFF;width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
+#jm-player button.jm-sec{background:transparent;border:2px solid #444444}
+#jm-player button:hover{filter:brightness(1.15)}
+#jm-player .jm-meta{min-width:0;display:flex;flex-direction:column;line-height:1.1;max-width:210px}
+#jm-player .jm-label{font-weight:800;letter-spacing:2px;font-size:11px;color:#FF3B30}
+#jm-player .jm-title{font-weight:800;font-size:16px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jm-player .jm-artist{font-size:13px;color:#BDBDBD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jm-player.nudge #jm-play{animation:jmpulse 1.6s ease-in-out infinite}
+@keyframes jmpulse{0%,100%{box-shadow:0 0 0 0 rgba(225,6,0,.7)}50%{box-shadow:0 0 0 10px rgba(225,6,0,0)}}
+#jm-player.mini .jm-meta,#jm-player.mini #jm-next{display:none}
+@media (max-width:520px){#jm-player{left:10px;bottom:10px}#jm-player .jm-meta{max-width:140px}}
+@media (prefers-reduced-motion:reduce){#jm-player.playing .jm-disc,#jm-player.nudge #jm-play{animation:none}}
+</style>
 </head>
 <body>
 
@@ -614,6 +632,33 @@ var BOOKED_DATES = [
       ERR.innerHTML='Sorry, that didn\'t send. Please call/text <a href="tel:4056099980" style="color:#B00000">405-609-9980</a> or email <a style="color:#B00000" href="mailto:info@jmillerevents.com?subject='+encodeURIComponent('Date request: '+cur.nice)+'">info@jmillerevents.com</a>.';ERR.hidden=false;})
       .then(function(){BTN.disabled=false;BTN.textContent='SEND TO JEREMY';});
   });
+})();
+</script>
+<div id="jm-player" class="nudge" role="region" aria-label="Music player">
+<div class="jm-disc" aria-hidden="true"></div>
+<button type="button" id="jm-play" aria-label="Play music"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></button>
+<button type="button" id="jm-next" class="jm-sec" aria-label="Next song"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4v16l10-8zM17 4h3v16h-3z"/></svg></button>
+<div class="jm-meta" aria-live="polite"><span class="jm-label" id="jm-label">TAP PLAY FOR MUSIC</span><span class="jm-title" id="jm-title"></span><span class="jm-artist" id="jm-artist"></span></div>
+<audio id="jm-audio" preload="none"></audio>
+</div>
+<script>
+(function(){
+  var TRACKS=[["Celebration (Ultimix Remix)", "Kool &amp; The Gang", "assets/music/celebration.mp3"], ["Let's Get It Started (DJ XLS Remix)", "Black Eyed Peas", "assets/music/lets-get-it-started.mp3"], ["Fly As Me", "Silk Sonic", "assets/music/fly-as-me.mp3"]];
+  var P=document.getElementById('jm-player'),A=document.getElementById('jm-audio'),B=document.getElementById('jm-play'),N=document.getElementById('jm-next'),
+      T=document.getElementById('jm-title'),R=document.getElementById('jm-artist'),L=document.getElementById('jm-label'),i=0,started=false;
+  var PLAY='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>',PAUSE='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+  function show(){var t=TRACKS[i];T.innerHTML=t[0];R.innerHTML=t[1];}
+  function load(){A.src=TRACKS[i][2];show();}
+  function setUI(on){P.classList.toggle('playing',on);B.innerHTML=on?PAUSE:PLAY;B.setAttribute('aria-label',on?'Pause music':'Play music');L.textContent=on?'NOW PLAYING':(started?'PAUSED':'TAP PLAY FOR MUSIC');}
+  function play(){if(!A.src)load();P.classList.remove('nudge');started=true;var pr=A.play();if(pr&&pr.catch)pr.catch(function(){setUI(false);});}
+  B.onclick=function(){if(A.paused){play();store('jm_music','on');}else{A.pause();store('jm_music','off');}};
+  N.onclick=function(){i=(i+1)%TRACKS.length;load();play();};
+  A.addEventListener('play',function(){setUI(true);});
+  A.addEventListener('pause',function(){setUI(false);});
+  A.addEventListener('ended',function(){i=(i+1)%TRACKS.length;load();play();});
+  show(); if(store('jm_music')==='off'){P.classList.remove('nudge');P.classList.add('mini');}
+  B.addEventListener('click',function(){P.classList.remove('mini');});
 })();
 </script>
 </body>
