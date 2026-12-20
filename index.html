@@ -75,6 +75,24 @@ section::before,footer::before{content:"";position:absolute;inset:0;z-index:-1;p
 .calnum{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.6em;margin:-.3em 0 0 -.3em;border-radius:50%}.calday.today .calnum{border:2px solid #E10600}.calday.booked .calnum{background:#FFFFFF}
 @media (max-width:520px){.calday.booked small{display:none}.calday{padding:4px 5px}}
 </style>
+<style>
+.calmodal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow-y:auto}
+.calmodal[hidden],.calform [hidden]{display:none!important}
+.calform{position:relative;width:100%;max-width:560px;background:#FFFFFF;color:#121212;border-top:6px solid #E10600;padding:26px 22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.6);margin:auto 0}
+.calform h3{margin:0 0 4px;font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(28px,5vw,38px);line-height:1}
+.calform .caldate{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:2px;color:#E10600;font-size:18px;margin-bottom:16px}
+.calform label{display:flex;flex-direction:column;gap:5px;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:1px;font-size:15px;text-transform:uppercase}
+.calform input,.calform select,.calform textarea{font:inherit;font-family:'Barlow',sans-serif;font-weight:500;letter-spacing:0;text-transform:none;font-size:16px;color:#121212;background:#F5F5F5;border:1px solid #BDBDBD;padding:10px 12px;border-radius:0;width:100%;box-sizing:border-box}
+.calform input:focus,.calform select:focus,.calform textarea:focus{outline:2px solid #E10600;outline-offset:0;border-color:#E10600}
+.calrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.calfields{display:flex;flex-direction:column;gap:12px}
+.calsend{cursor:pointer;margin-top:6px;background:#E10600;color:#FFFFFF;border:none;padding:15px 20px;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:3px;font-size:19px}
+.calsend:disabled{opacity:.6;cursor:wait}
+.calx{position:absolute;right:10px;top:10px;cursor:pointer;background:transparent;border:none;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:#121212}
+.calmsg{font-family:'Barlow',sans-serif;font-size:15px;line-height:1.5}
+.calhp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (max-width:480px){.calrow{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -357,7 +375,7 @@ section::before,footer::before{content:"";position:absolute;inset:0;z-index:-1;p
 <div style="text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center">
 <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; letter-spacing: 4px; color: #FF3B30; font-size: 18px">CHECK MY CALENDAR</div>
 <h2 style="margin: 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: clamp(44px, 7vw, 88px); line-height: 0.92">IS YOUR DATE <span style="display: inline-block; background: #E10600; padding: 4px 16px 0">OPEN?</span></h2>
-<p style="margin: 0; max-width: 600px; color: #BDBDBD; font-size: 18px; line-height: 1.6">Dates marked with a red X are already booked. Tap an open date to ask about it.</p>
+<p style="margin: 0; max-width: 600px; color: #BDBDBD; font-size: 18px; line-height: 1.6">Dates marked with a red X are already booked. Tap an open date to send me your event details.</p>
 </div>
 <div class="calcard">
 <div class="calhead">
@@ -524,7 +542,7 @@ var BOOKED_DATES = [
       var nice=DAYS[dt.getDay()]+', '+MONTHS[m].charAt(0)+MONTHS[m].slice(1).toLowerCase()+' '+d+', '+y;
       if(dt<today) h+='<div class="calday past'+t+'" aria-label="'+nice+' (past)"><span class="calnum">'+d+'</span></div>';
       else if(booked[key]) h+='<div class="calday booked'+t+'" aria-label="'+nice+' — booked"><span class="calnum">'+d+'</span><small>BOOKED</small></div>';
-      else h+='<a class="calday open'+t+'" aria-label="'+nice+' — open, ask about this date" href="mailto:info@jmillerevents.com?subject='+encodeURIComponent('Is '+nice+' available?')+'&body='+encodeURIComponent('Hi Jeremy,\n\nI\'d like to check availability for '+nice+'.\n\nEvent type:\nVenue:\nPhone:\n')+'"><span class="calnum">'+d+'</span></a>';
+      else h+='<a class="calday open'+t+'" aria-label="'+nice+' — open, ask about this date" href="#availability" data-nice="'+nice+'" data-key="'+key+'"><span class="calnum">'+d+'</span></a>';
     }
     var tot=first+n; while(tot%7){h+='<div class="calblank" aria-hidden="true"></div>';tot++;}
     document.getElementById('cal-days').innerHTML=h;
@@ -532,6 +550,57 @@ var BOOKED_DATES = [
   document.getElementById('cal-prev').onclick=function(){if(off>0){off--;render();}};
   document.getElementById('cal-next').onclick=function(){if(off<MAX){off++;render();}};
   render();
+})();
+</script>
+<div class="calmodal" id="calmodal" hidden role="dialog" aria-modal="true" aria-labelledby="calm-title"><div class="calform">
+<button type="button" class="calx" aria-label="Close" id="calm-x"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<h3 id="calm-title">CHECK THIS DATE</h3>
+<div class="caldate"><span id="calm-date"></span></div>
+
+<form class="calfields" id="calm-form" novalidate>
+<div class="calhp" aria-hidden="true"><label>Leave blank<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+<div class="calrow"><label>Your name *<input name="name" required autocomplete="name"></label><label>Phone *<input name="phone" type="tel" required autocomplete="tel"></label></div>
+<label>Email *<input name="email" type="email" required autocomplete="email"></label>
+<label>Type of event *<select name="event_type" required><option value="">Choose one…</option><option>Wedding</option><option>Wedding Reception</option><option>Corporate Event</option><option>Birthday Party</option><option>Anniversary</option><option>School Dance / Prom</option><option>Holiday Party</option><option>Quinceañera</option><option>Fundraiser / Gala</option><option>Other</option></select></label>
+<div class="calrow"><label>Venue / location *<input name="venue" required placeholder="Venue name or address"></label><label>City<input name="city" placeholder="e.g. Oklahoma City"></label></div>
+<div class="calrow"><label>Start time *<input name="start_time" type="time" required></label><label>End time *<input name="end_time" type="time" required></label></div>
+<label>Estimated guests<input name="guests" type="number" min="1" inputmode="numeric"></label>
+<label>Anything else I should know?<textarea name="notes" rows="3" placeholder="Special songs, timeline, questions…"></textarea></label>
+<div id="calm-err" class="calmsg" hidden style="color:#B00000;font-weight:600"></div>
+<button type="submit" class="calsend" id="calm-send">SEND TO JEREMY</button>
+<div class="calmsg" style="color:#6B6B6B">Goes straight to info@jmillerevents.com. I'll get back to you fast — or call/text 405-609-9980.</div>
+</form>
+
+<div id="calm-sent" hidden style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><div style="font-family:'Anton',sans-serif;font-size:30px;line-height:1">THANKS! 🎉</div><div class="calmsg">Your request is on its way to Jeremy. Expect a reply soon — or call/text <a href="tel:4056099980" style="color:#E10600">405-609-9980</a> anytime.</div><button type="button" class="calsend" id="calm-done">CLOSE</button></div>
+</div></div>
+<script>
+(function(){
+  var M=document.getElementById('calmodal'), F=document.getElementById('calm-form'), SENT=document.getElementById('calm-sent'),
+      ERR=document.getElementById('calm-err'), BTN=document.getElementById('calm-send'), D=document.getElementById('calm-date'), cur=null, last=null;
+  function open(nice,key,from){cur={nice:nice,key:key};last=from;D.textContent=nice.toUpperCase();F.hidden=false;SENT.hidden=true;ERR.hidden=true;M.hidden=false;document.body.style.overflow='hidden';setTimeout(function(){F.querySelector('input[name=name]').focus();},50);}
+  function close(){M.hidden=true;document.body.style.overflow='';if(last)last.focus();}
+  document.getElementById('cal-days').addEventListener('click',function(e){var a=e.target.closest('a.calday.open');if(!a)return;e.preventDefault();open(a.getAttribute('data-nice'),a.getAttribute('data-key'),a);});
+  document.getElementById('calm-x').onclick=close; document.getElementById('calm-done').onclick=close;
+  M.addEventListener('click',function(e){if(e.target===M)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!M.hidden)close();});
+  F.addEventListener('submit',function(e){
+    e.preventDefault(); ERR.hidden=true;
+    if(!F.checkValidity()){F.reportValidity();return;}
+    var fd=new FormData(F), data={};
+    fd.forEach(function(v,k){data[k]=v;});
+    if(data._honey)return;
+    function t12(v){if(!v)return v;var p=v.split(':'),h=+p[0];return ((h%12)||12)+':'+p[1]+(h<12?' AM':' PM');}
+    data.start_time=t12(data.start_time); data.end_time=t12(data.end_time); delete data._honey;
+    data.event_date=cur.nice;
+    data._subject='Date request: '+cur.nice+' — '+(data.event_type||'Event');
+    data._template='table'; data._captcha='false';
+    BTN.disabled=true; BTN.textContent='SENDING…';
+    fetch('https://formsubmit.co/ajax/info@jmillerevents.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)==='false')throw new Error(j.message||'failed');});})
+      .then(function(){F.reset();F.hidden=true;SENT.hidden=false;document.getElementById('calm-done').focus();})
+      .catch(function(){ERR.innerHTML='Sorry, that didn\'t send. Please call/text <a href="tel:4056099980" style="color:#B00000">405-609-9980</a> or email <a style="color:#B00000" href="mailto:info@jmillerevents.com?subject='+encodeURIComponent('Date request: '+cur.nice)+'">info@jmillerevents.com</a>.';ERR.hidden=false;})
+      .then(function(){BTN.disabled=false;BTN.textContent='SEND TO JEREMY';});
+  });
 })();
 </script>
 </body>
