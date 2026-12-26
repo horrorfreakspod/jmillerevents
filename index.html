@@ -145,6 +145,23 @@ section::before,footer::before{content:"";position:absolute;inset:0;z-index:-1;p
 <style>
 @media (max-width:760px){h2{line-height:1.04 !important}h2 span[style*="inline-block"]{margin-top:6px;line-height:1 !important}}
 </style>
+<style>
+.navburger{display:none;cursor:pointer;background:transparent;border:2px solid #555555;color:#FFFFFF;width:46px;height:46px;align-items:center;justify-content:center;padding:0}
+.navburger:hover{border-color:#E10600}
+.mnav{display:none}
+@media (max-width:760px){
+ header nav{flex-wrap:nowrap !important;padding:10px 14px !important;gap:10px !important}
+ header nav>a:first-child{font-size:20px !important;white-space:nowrap;gap:6px !important;flex:none}
+ header nav>a:first-child span{padding:2px 7px 0 !important}
+ .navlinks{flex-wrap:nowrap !important;gap:8px !important}
+ .navlinks .navlink{display:none}
+ .navlinks #booknow-btn{padding:11px 14px !important;font-size:16px;white-space:nowrap}
+ .navburger{display:inline-flex}
+ .mnav.open{display:flex;flex-direction:column;border-top:1px solid #2E2E2E;background:#0C0C0C}
+ .mnav a{color:#FFFFFF;text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:2px;font-size:20px;padding:15px 20px;border-bottom:1px solid #1E1E1E}
+ .mnav a:hover,.mnav a:active{background:#1A1A1A;color:#FF3B30}
+}
+</style>
 </head>
 <body>
 
@@ -154,17 +171,19 @@ section::before,footer::before{content:"";position:absolute;inset:0;z-index:-1;p
 <header style="position: sticky; top: 0; z-index: 10; background: rgba(12,12,12,0.94); border-bottom: 1px solid #2E2E2E">
 <nav style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
 <a href="#top" style="text-decoration: none; display: flex; align-items: center; gap: 8px; font-family: 'Anton', sans-serif; font-size: 26px; color: #FFFFFF; letter-spacing: 1px">J MILLER <span style="background: #E10600; color: #FFFFFF; padding: 0 10px">EVENTS</span></a>
-<div style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; letter-spacing: 1px">
-<a href="#about" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">ABOUT</a>
-<a href="#clients" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">PAST CLIENTS</a>
-<a href="#venues" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">VENUES</a>
-<a href="#vendors" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">VENDORS</a>
-<a href="#party" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">THE PARTY</a>
-<a href="#songs" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">SONG LISTS</a>
-<a href="#contact" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">CONTACT</a>
+<div class="navlinks" style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; letter-spacing: 1px">
+<a class="navlink" href="#about" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">ABOUT</a>
+<a class="navlink" href="#clients" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">PAST CLIENTS</a>
+<a class="navlink" href="#venues" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">VENUES</a>
+<a class="navlink" href="#vendors" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">VENDORS</a>
+<a class="navlink" href="#party" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">THE PARTY</a>
+<a class="navlink" href="#songs" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">SONG LISTS</a>
+<a class="navlink" href="#contact" style="color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 14px">CONTACT</a>
 <a href="#availability" id="booknow-btn" style="text-decoration: none; background: #E10600; color: #FFFFFF; font-weight: 800; padding: 12px 22px">BOOK NOW</a>
+<button type="button" class="navburger" aria-label="Menu" aria-controls="mnav" id="navburger" aria-expanded="false"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 </nav>
+<div id="mnav" class="mnav"><a href="#about">ABOUT</a><a href="#clients">PAST CLIENTS</a><a href="#venues">VENUES</a><a href="#vendors">VENDORS</a><a href="#party">THE PARTY</a><a href="#songs">SONG LISTS</a><a href="#availability">CALENDAR</a><a href="#contact">CONTACT</a></div>
 </header>
 
 <section id="top" style="position: relative; overflow: hidden; padding: 110px 24px 96px; background: radial-gradient(ellipse at 60% 40%, #3A3A3A 0%, #1C1C1C 50%, #0E0E0E 100%)">
@@ -729,6 +748,13 @@ var BOOKED_DATES = [
   }
   B.addEventListener('click',function(){P.classList.remove('mini');});
 })();
+</script>
+<script>
+(function(){var b=document.getElementById('navburger'),m=document.getElementById('mnav');
+ function set(o){m.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');}
+ b.addEventListener('click',function(){set(!m.classList.contains('open'));});
+ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 </body>
 </html>
