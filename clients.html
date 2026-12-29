@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Planning Area | J MILLER EVENTS</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/record-cursor.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{background:#0C0C0C}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2E2E2E 0%,#151515 55%,#0C0C0C 100%) fixed;color:#FFFFFF;font-family:'Barlow',sans-serif;min-height:100vh}
+a{color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:rgba(12,12,12,.94);border-bottom:1px solid #2E2E2E}
+.logo{text-decoration:none;display:flex;align-items:center;gap:8px;font-family:'Anton',sans-serif;font-size:24px;letter-spacing:1px;white-space:nowrap}
+.logo span{background:#E10600;padding:2px 9px 0}
+.back{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:2px;text-decoration:none;color:#BDBDBD}
+.back:hover{color:#FFFFFF}
+main{max-width:980px;margin:0 auto;padding:64px 22px 80px}
+.kicker{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:4px;color:#FF3B30;font-size:17px;text-align:center}
+h1{margin:12px 0 16px;font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(44px,8vw,84px);line-height:1.04;text-align:center}
+h1 span{display:inline-block;background:#E10600;padding:4px 16px 0}
+.lead{margin:0 auto;max-width:620px;text-align:center;color:#BDBDBD;font-size:18px;line-height:1.6}
+.gate{margin:40px auto 0;max-width:460px;background:#181818;border-top:5px solid #E10600;padding:28px 24px;display:flex;flex-direction:column;gap:14px}
+.gate label{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:2px;font-size:16px}
+.gate input{font:inherit;font-size:22px;letter-spacing:3px;text-transform:uppercase;padding:12px 14px;background:#0F0F0F;color:#FFFFFF;border:2px solid #3A3A3A;width:100%}
+.gate input:focus{outline:none;border-color:#E10600}
+.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#E10600;color:#FFFFFF;border:none;padding:14px 22px;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:3px;font-size:18px;text-decoration:none}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;border:2px solid #555555}
+.btn.ghost:hover{border-color:#E10600}
+.err{color:#FF6B63;font-weight:600;min-height:1.2em}
+.small{color:#8F8F8F;font-size:14px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:40px}
+.card{background:#181818;border-top:5px solid #E10600;padding:24px 22px;display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font-family:'Anton',sans-serif;font-weight:400;font-size:32px;line-height:1.05}
+.card p{margin:0;color:#BDBDBD;line-height:1.6}
+.card .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.steps{margin-top:34px;background:#141414;border:2px dashed #3A3A3A;padding:22px}
+.steps h3{margin:0 0 10px;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:3px;color:#FF3B30}
+.steps ol{margin:0;padding-left:22px;line-height:1.8;color:#E6E6E6}
+.hello{margin-top:26px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:2px;color:#BDBDBD}
+.hello b{color:#FFFFFF}
+[hidden]{display:none!important}
+@media (max-width:520px){header{padding:10px 14px}.logo{font-size:20px}main{padding-top:40px}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html">J MILLER <span>EVENTS</span></a>
+<a class="back" href="index.html">← BACK TO SITE</a>
+</header>
+<main>
+<div class="kicker">BOOKED CLIENTS ONLY</div>
+<h1>CLIENT <span>PLANNING</span></h1>
+<p class="lead">Welcome to your planning area. Enter the client code Jeremy sent you after your deposit to get your planning forms.</p>
+
+<form class="gate" id="gate" autocomplete="off">
+<label for="code">YOUR CLIENT CODE</label>
+<input id="code" name="code" placeholder="e.g. SMITH0612" spellcheck="false" autocapitalize="characters" required>
+<button type="submit" class="btn">UNLOCK MY FORMS</button>
+<div class="err" id="err" role="alert"></div>
+<div class="small">Don't have a code yet? Codes are sent once your date is booked and your deposit is paid. Questions? Call or text <a href="tel:4056099980">405-609-9980</a>.</div>
+</form>
+
+<section id="area" hidden>
+<div class="hello">CLIENT CODE: <b id="who"></b> · <a href="#" id="logout">NOT YOU?</a></div>
+<div class="cards">
+<div class="card">
+<h2>WEDDING PLANNING FORM</h2>
+<p>Ceremony music, grand entrance, first dance, parent dances, toasts, must-plays, do-not-plays and line dances.</p>
+<div class="row">
+<a class="btn" href="assets/forms/Wedding_DJ_Planning_Form.docx" download>WORD</a>
+<a class="btn ghost" href="assets/forms/Wedding_DJ_Planning_Form.pdf" target="_blank" rel="noopener">PDF / PRINT</a>
+</div>
+</div>
+<div class="card">
+<h2>CORPORATE EVENT PLANNING FORM</h2>
+<p>Event details, timeline, speakers, awards, A/V needs, music style, must-plays and do-not-plays.</p>
+<div class="row">
+<a class="btn" href="assets/forms/Corporate_DJ_Planning_Form.docx" download>WORD</a>
+<a class="btn ghost" href="assets/forms/Corporate_DJ_Planning_Form.pdf" target="_blank" rel="noopener">PDF / PRINT</a>
+</div>
+</div>
+</div>
+<div class="steps">
+<h3>HOW IT WORKS</h3>
+<ol>
+<li>Download the form for your event: <b>Word</b> to type into, or <b>PDF</b> to print and fill out by hand.</li>
+<li>Fill in as much as you can. It's fine to leave blanks; we'll go over everything together.</li>
+<li>Send it back at least <b>2 weeks before your event</b>.</li>
+</ol>
+<div class="row" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
+<a class="btn" id="sendback" href="mailto:info@jmillerevents.com">EMAIL MY FORM TO JEREMY</a>
+<a class="btn ghost" href="tel:4056099980">CALL / TEXT 405-609-9980</a>
+</div>
+<div class="small" style="margin-top:10px">Tip: attach your finished form to the email. Your client code is added to the subject line automatically.</div>
+</div>
+</section>
+</main>
+<script>
+/* ===== CLIENT CODES =====
+   Each entry is the SHA-256 of an UPPERCASE client code (codes themselves are not stored here).
+   Add a code: ask Claude, or hash it and add the line. */
+var CODE_HASHES = {
+  'c919da0e3c4fbd1096c8cba7f87525fe0399169c125050e740820e462fd75447': 'Test client'
+};
+(function(){
+  var G=document.getElementById('gate'),I=document.getElementById('code'),E=document.getElementById('err'),A=document.getElementById('area'),W=document.getElementById('who');
+  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
+  function check(code){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)).then(function(h){return CODE_HASHES[hex(h)]?code:null;});}
+  function open(code){G.hidden=true;A.hidden=false;W.textContent=code;
+    document.getElementById('sendback').href='mailto:info@jmillerevents.com?subject='+encodeURIComponent('Planning form – client code '+code)+'&body='+encodeURIComponent('Hi Jeremy,\n\nMy completed planning form is attached.\n\nClient code: '+code+'\nName:\nEvent date:\n');
+    try{sessionStorage.setItem('jm_client',code);}catch(e){}}
+  G.addEventListener('submit',function(e){e.preventDefault();var c=I.value.trim().toUpperCase().replace(/\s+/g,'');E.textContent='';
+    if(!c)return; check(c).then(function(ok){if(ok)open(ok);else{E.textContent='That code doesn\u2019t match. Check the code Jeremy sent you, or call/text 405-609-9980.';I.select();}});});
+  document.getElementById('logout').addEventListener('click',function(e){e.preventDefault();try{sessionStorage.removeItem('jm_client');}catch(x){}A.hidden=true;G.hidden=false;I.value='';I.focus();});
+  var saved=null;try{saved=sessionStorage.getItem('jm_client');}catch(e){}
+  if(saved)check(saved).then(function(ok){if(ok)open(ok);});
+})();
+</script>
+</body>
+</html>
